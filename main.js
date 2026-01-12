@@ -193,11 +193,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let isMoving = false;
 
     // Config for circular layout
-    let radius = window.innerWidth < 640 ? 160 : (window.innerWidth < 1024 ? 250 : 350);
+    let radius = window.innerWidth < 640 ? 140 : (window.innerWidth < 1024 ? 250 : 350);
     const angleStep = 40; // Degrees between items
 
     function getThumbSize() {
-        return window.innerWidth < 640 ? 'w-16 h-16 -ml-8 -mt-8' : 'w-20 h-20 -ml-10 -mt-10';
+        return window.innerWidth < 640 ? 'w-12 h-12 -ml-6 -mt-6' : 'w-20 h-20 -ml-10 -mt-10';
     }
 
     // Initialize Thumbnails
@@ -431,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Resize Handler
     window.addEventListener('resize', () => {
-        const newRadius = window.innerWidth < 640 ? 160 : (window.innerWidth < 1024 ? 250 : 350);
+        const newRadius = window.innerWidth < 640 ? 140 : (window.innerWidth < 1024 ? 250 : 350);
         if (newRadius !== radius) {
             radius = newRadius;
             initThumbs();
