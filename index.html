@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaladFit | Fuel Your Body with Nutrient-Rich Salads</title>
+    <meta name="description"
+        content="Experience premium, healthy, and delicious salads delivered to your doorstep. Nutrient-rich meals made from farm-fresh ingredients.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
+    <!-- GSAP for Premium Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#bef264", // Lime-300
+                        "primary-dark": "#a3e635", // Lime-400
+                        "accent-red": "#EF4444",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                        "card-light": "#ffffff",
+                        "card-dark": "#1e293b",
+                    },
+                    fontFamily: {
+                        display: ["Plus Jakarta Sans", "sans-serif"],
+                        logo: ["Dancing Script", "cursive"],
+                        serif: ["Playfair Display", "serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1.5rem",
+                        "large": "3rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .salad-shadow {
+            box-shadow: 0 20px 40px -15px rgba(190, 242, 100, 0.2);
+        }
+
+        .footer-curve {
+            border-radius: 4rem 4rem 0 0;
+        }
+
+        .floating-leaf {
+            pointer-events: none;
+            position: absolute;
+            z-index: 5;
+        }
+
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .hero-slide {
+            display: none;
+            opacity: 0;
+        }
+
+        .hero-slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        @keyframes slow-spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .animate-slow-spin {
+            animation: slow-spin 60s linear infinite;
+        }
+    </style>
+</head>
+
+<body
+    class="font-display bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 transition-colors duration-300 overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-slate-100/50 dark:border-slate-800/50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span
+                    class="font-logo text-3xl text-accent-red hover:scale-110 transition-transform cursor-pointer">Salad.</span>
+            </div>
+            <div class="hidden md:flex items-center gap-10 font-semibold text-sm uppercase tracking-wider">
+                <a class="nav-link text-accent-red" href="#home">Home</a>
+                <a class="nav-link hover:text-accent-red transition-colors" href="#explore-more-section">Shop</a>
+                <a class="nav-link hover:text-accent-red transition-colors" href="#menu">Menu</a>
+                <a class="nav-link hover:text-accent-red transition-colors" href="#contact">Contact</a>
+            </div>
+            <div class="flex items-center gap-2 md:gap-4">
+                <button id="search-btn"
+                    class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors hidden sm:block">
+                    <span class="material-icons-outlined">search</span>
+                </button>
+                <div id="cart-btn" class="relative group cursor-pointer">
+                    <button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+                        <span class="material-icons-outlined text-slate-700 dark:text-slate-200">shopping_bag</span>
+                    </button>
+                    <span id="cart-count-badge"
+                        class="absolute top-1 right-1 w-2.5 h-2.5 bg-accent-red rounded-full border-2 border-white dark:border-background-dark hidden"></span>
+                </div>
+                <button id="theme-toggle"
+                    class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all">
+                    <span class="material-icons-outlined dark:hidden">dark_mode</span>
+                    <span class="material-icons-outlined hidden dark:block text-yellow-400">light_mode</span>
+                </button>
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+                    <span class="material-icons-outlined">menu</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Overlay -->
+        <div id="search-overlay"
+            class="fixed inset-0 bg-slate-900 z-[70] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-500">
+            <button id="close-search"
+                class="absolute top-8 right-8 text-white/50 hover:text-white hover:rotate-90 transition-all duration-300">
+                <span class="material-icons-outlined text-5xl">close</span>
+            </button>
+            <div class="w-full max-w-3xl px-6 transform translate-y-10 transition-transform duration-500"
+                id="search-content">
+                <div class="relative group">
+                    <span
+                        class="material-icons-outlined absolute left-0 top-1/2 -translate-y-1/2 text-4xl text-primary pointer-events-none group-focus-within:scale-110 transition-transform">search</span>
+                    <input type="text" placeholder="What are you craving?"
+                        class="w-full bg-transparent border-b-2 border-slate-700/50 text-white text-4xl sm:text-6xl pl-16 py-8 focus:outline-none focus:border-primary transition-all placeholder:text-slate-600 font-bold">
+                </div>
+                <div class="mt-12 space-y-6">
+                    <p class="text-slate-400 font-semibold uppercase tracking-widest text-sm">Popular Searches</p>
+                    <div class="flex flex-wrap gap-3">
+                        <button
+                            class="px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:bg-white hover:text-slate-900 transition-all text-sm font-medium">Protein
+                            Bowl</button>
+                        <button
+                            class="px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:bg-white hover:text-slate-900 transition-all text-sm font-medium">Vegan
+                            Special</button>
+                        <button
+                            class="px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:bg-white hover:text-slate-900 transition-all text-sm font-medium">Keto
+                            Friendly</button>
+                        <button
+                            class="px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:bg-white hover:text-slate-900 transition-all text-sm font-medium">Quick
+                            Lunch</button>
+                    </div>
+                </div>
+                <div class="mt-20 text-center">
+                    <p class="text-slate-500 flex items-center justify-center gap-2">
+                        <span
+                            class="px-2 py-1 rounded bg-slate-800 text-xs font-mono text-slate-400 border border-slate-700">ESC</span>
+                        to close search
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Overlay -->
+        <div id="cart-overlay"
+            class="fixed inset-y-0 right-0 w-full max-w-md bg-white dark:bg-card-dark z-[70] shadow-2xl translate-x-full transition-transform duration-500">
+            <div class="h-full flex flex-col">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold">Your Bag</h2>
+                    <button id="close-cart" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
+                        <span class="material-icons-outlined italic">close</span>
+                    </button>
+                </div>
+                <div id="cart-items"
+                    class="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-slate-500">
+                    <span class="material-icons-outlined text-6xl mb-4">shopping_basket</span>
+                    <p>Your bag is empty.</p>
+                    <button id="start-shopping" class="mt-6 text-primary-dark font-bold hover:underline">Start
+                        Shopping</button>
+                </div>
+                <div class="p-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                    <div class="flex justify-between font-bold text-xl">
+                        <span>Total:</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                    <button
+                        class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-full font-bold hover:opacity-90 transition-all">Checkout
+                        Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu"
+            class="fixed inset-0 bg-slate-900/90 backdrop-blur-lg z-[60] flex flex-col items-center justify-center gap-8 transition-all duration-500 translate-x-full md:hidden">
+            <button id="close-menu-btn" class="absolute top-6 right-6 p-4 text-white">
+                <span class="material-icons-outlined text-4xl">close</span>
+            </button>
+            <a class="mobile-nav-link text-3xl font-bold text-white hover:text-primary transition-colors"
+                href="#home">Home</a>
+            <a class="mobile-nav-link text-3xl font-bold text-white hover:text-primary transition-colors"
+                href="#explore-more-section">Shop</a>
+            <a class="mobile-nav-link text-3xl font-bold text-white hover:text-primary transition-colors"
+                href="#menu">Menu</a>
+            <a class="mobile-nav-link text-3xl font-bold text-white hover:text-primary transition-colors"
+                href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Hero Section -->
+        <section id="home"
+            class="relative min-h-screen flex items-center pt-24 pb-12 overflow-hidden bg-slate-50 dark:bg-slate-900/50">
+            <!-- Background Decorative Elements -->
+            <div
+                class="absolute -right-20 top-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 dark:bg-primary/5 rounded-full blur-[120px] pointer-events-none">
+            </div>
+            <div
+                class="absolute -left-20 top-1/4 w-[400px] h-[400px] bg-accent-red/5 rounded-full blur-[100px] pointer-events-none">
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 w-full relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-12">
+
+                    <!-- Empty spacer for layout if needed, or just merge cols -->
+                    <!-- Used to be Middle Col, now empty or removed. Let's keep a small spacer or better yet, shift cols. -->
+                    <!-- Layout: Left (Text 6) - Right (Image 6) -->
+
+                    <!-- Left: Content (5 cols) -->
+                    <div
+                        class="lg:col-span-5 space-y-8 text-center lg:text-left order-2 lg:order-1 relative z-20 lg:pr-12">
+                        <div class="space-y-4" id="hero-text-content">
+                            <h1 id="hero-title"
+                                class="text-4xl sm:text-5xl lg:text-7xl xl:text-8xl font-extrabold leading-[1.1] text-slate-900 dark:text-white">
+                                Nutrient <span class="text-primary italic">Rich</span>
+                            </h1>
+                            <div class="flex items-center justify-center lg:justify-start gap-4">
+                                <p id="hero-price" class="text-3xl sm:text-4xl font-bold text-accent-red">$22.00</p>
+                                <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
+                                <div class="flex items-center gap-1">
+                                    <span class="material-icons text-yellow-400">star</span>
+                                    <span class="font-bold">4.9</span>
+                                </div>
+                            </div>
+                            <p id="hero-desc"
+                                class="text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                                Experience the perfect fusion of health and flavor. Our Nutrient Rich salad is crafted
+                                with farm-fresh ingredients to power your day.
+                            </p>
+                        </div>
+                        <div
+                            class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-center lg:justify-start">
+                            <button id="order-now-hero"
+                                class="w-full sm:w-auto bg-slate-900 dark:bg-white dark:text-slate-900 text-white font-bold px-10 py-4 rounded-full shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+                                <span class="material-icons">shopping_bag</span>
+                                Order Now
+                            </button>
+                            <button id="watch-video-btn"
+                                class="font-bold text-slate-700 dark:text-slate-300 hover:text-accent-red transition-colors flex items-center gap-2">
+                                <span
+                                    class="material-icons-outlined p-2 border border-slate-200 dark:border-slate-700 rounded-full">play_arrow</span>
+                                Watch Video
+                            </button>
+                        </div>
+
+                        <!-- Navigation Indicators -->
+                        <div class="flex items-center gap-4 justify-center lg:justify-start pt-4">
+                            <button id="hero-prev"
+                                class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-white dark:hover:bg-slate-800 transition-all">
+                                <span class="material-icons">west</span>
+                            </button>
+                            <button id="hero-next"
+                                class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-white dark:hover:bg-slate-800 transition-all">
+                                <span class="material-icons">east</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Big Image + Orbit Track (7 cols) -->
+                    <div
+                        class="lg:col-span-7 order-1 lg:order-2 flex justify-center lg:justify-end items-center relative h-[350px] sm:h-[500px] lg:h-[700px] lg:pr-0">
+
+                        <!-- Rotating Track Container -->
+                        <div id="thumb-track"
+                            class="absolute top-1/2 left-1/2 lg:left-auto lg:right-10 lg:-right-[25%] -translate-x-1/2 lg:translate-x-0 -translate-y-1/2 w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] border-2 border-dashed border-slate-300 dark:border-slate-700/50 rounded-full select-none pointer-events-none transition-transform duration-700 ease-out origin-center z-10">
+                            <!-- Thumbnails injected by JS -->
+                        </div>
+
+                        <div
+                            class="relative flex items-center justify-center z-10 pointer-events-none lg:mr-10 lg:-mr-[25%]">
+                            <!-- Animated Background Circle -->
+                            <div
+                                class="absolute w-[250px] h-[250px] sm:w-[350px] sm:h-[350px] lg:w-[400px] lg:h-[400px] bg-primary/20 rounded-full animate-pulse">
+                            </div>
+                            <img id="main-hero-img"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxERBUKusuHM3OTaV7tm0Qozbu16uHiMluU-NVvkDscBeqcBkfJZ8yxknr0EOgHCzum1ky2hX1I1Lu31QYjW4lqVfsTWhKkE5UCATkSGIAioYIuMMat5NowiYzJT8mABapdpO-niWh9gf4i_P9uNLOj9GnwfqTxbg5ePxjUfEid7pWZfCA-agD3HvKfPT1ShZPSeVo2LWL52xOKwo5cHSMVsyIEW65VtOEi_EUaTw-jjekNR1-cFLv0fbkqWI01bwLYSiFx3H0VNc"
+                                class="w-[200px] sm:w-[300px] lg:w-[450px] relative z-10 drop-shadow-[0_45px_45px_rgba(0,0,0,0.2)] object-contain rounded-full border-4 sm:border-[10px] border-white shadow-[0_20px_50px_rgba(0,0,0,0.3)]"
+                                alt="Featured Salad">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Floating Leaves -->
+            <div class="floating-leaf top-20 left-10 w-8 h-8 sm:w-12 sm:h-12 opacity-50"><img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG3XYR7iWUbyauR2PHHj6171OQcymjrSN5zxO8QypIZjiGcx6kfmwjr8_5ebiaG_WDhrgLgGnwAy8xAi0n0fgrep4RxD1aEpRNZFBYbHUzWKwaQCIeK5xzl0VFXPxajo1xbRCCkSl1ShfWZd7x7-vCxiCUNmE8hk2faD47kSMKQwo7q500yMoto9XBrVc7nkqyZcV_43bPWKOnz4U_IU1RDw-SqQC2xxdh0EQywlZ05DZT4oWFoUH838vStvwL9bDpUoCOvn52PBc"
+                    alt="leaf"></div>
+            <div class="floating-leaf bottom-20 right-10 w-12 h-12 sm:w-16 sm:h-16 opacity-40"><img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQNkMu0in-ZtsLOkZPmA_oT9-M5nD90B_WaObXiP911F8qBSfTG6F2CpF4xo8F07k-YePFcfLWoi-HHEuKEHwfV-W4CeBK8hhg3evknMZN3EUuILqAEbL36AawfHsDaNlCK2N2oWH5AAvpZN0bN7Hmd3WM_tCUSnlBIkkJBJAWcBdhDBq8uahSHGiZ-hCKBqmk4n-DcDDZ8nSgTp-JrrUULhawYcX6YiGV6e7_YZFb5olih9NJ6hnlv8jOXVYxW6M1SkyBn0N8btI"
+                    alt="leaf"></div>
+            <div class="floating-leaf top-1/2 right-20 w-8 h-8 sm:w-10 sm:h-10 opacity-30 hidden sm:block"><img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwnVYyo2ntUvwA7LwuPdBq0zcCt5zhCK0DB8B_J6sCWpntev9cRcgUZbipYbQb57m-2Uf8h8ugx6OLZujzrNOOa4f_xOSTvry--Rwt1pCEbxV0CNsmtpF53ntSMKB7dWVm-q_V60VwHFNGYhIv5btSCpezLPCLt6EgNGRpcktVgFWY3knjGVaz6STRm7zmX4mCVGv5vr-84pYU1Cyu01H0N19GINie9iffAgGPiX42nlstmXnOf0iQw775j-wNsmTuS557NJcap3Q"
+                    alt="leaf"></div>
+        </section>
+
+        <!-- Features / Why Us (Premium addition) -->
+        <section class="py-24 bg-white dark:bg-background-dark">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                    <div class="feature-card space-y-4">
+                        <div
+                            class="w-16 h-16 bg-primary/20 dark:bg-primary/10 rounded-2xl flex items-center justify-center mx-auto text-primary-dark">
+                            <span class="material-icons-outlined text-3xl">eco</span>
+                        </div>
+                        <h3 class="text-xl font-bold">100% Organic</h3>
+                        <p class="text-slate-500 text-sm">Sourced directly from certified organic farms every single
+                            morning.</p>
+                    </div>
+                    <div class="feature-card space-y-4">
+                        <div
+                            class="w-16 h-16 bg-accent-red/20 dark:bg-accent-red/10 rounded-2xl flex items-center justify-center mx-auto text-accent-red">
+                            <span class="material-icons-outlined text-3xl">bolt</span>
+                        </div>
+                        <h3 class="text-xl font-bold">Fast Delivery</h3>
+                        <p class="text-slate-500 text-sm">From our kitchen to your door in under 30 minutes, guaranteed
+                            fresh.</p>
+                    </div>
+                    <div class="feature-card space-y-4">
+                        <div
+                            class="w-16 h-16 bg-blue-500/20 dark:bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto text-blue-500">
+                            <span class="material-icons-outlined text-3xl">fitness_center</span>
+                        </div>
+                        <h3 class="text-xl font-bold">Nutrient Rich</h3>
+                        <p class="text-slate-500 text-sm">Carefully balanced macro-nutrients to power your daily
+                            performance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="py-24 bg-slate-50 dark:bg-slate-900/30">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16" id="menu-header">
+                    <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Our Special Menu</h2>
+                    <div class="w-24 h-1.5 bg-primary mx-auto rounded-full"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                    <!-- Paneer Salad -->
+                    <div
+                        class="menu-card bg-card-light dark:bg-card-dark p-6 rounded-large salad-shadow hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center">
+                        <div class="relative mb-6">
+                            <img alt="Paneer Salad"
+                                class="w-40 h-40 object-cover rounded-full border-4 border-primary/20"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMpevG-qcnlSmm-eEioYW_xVwrMBKRFisXzQxX_qMbimh7HCFadYrmt7Nl79HAcrFt-s_BjWLIZTr6MDSdQktmg-UDOy3-DNvVMSxIh6ZM9RebK6cfbmNeRCXS0cCxgmCdhom_b7Ae54CYoSxPqbpNABW3g21xMmeb9kr-f5BK6bSUHmGCDN2onpWrpPD9VKZjS4XXwq9K-P94DD4yhAyksKBiN6WhqlYAxyqeuxXO2Fzn-kWzemu-F4QOKdXqinjfqJetSzw6mGs" />
+                            <div
+                                class="absolute -right-2 top-0 bg-white dark:bg-slate-700 px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+                                <span class="material-icons text-yellow-400 text-sm">star</span> 4.8
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Paneer Salad</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center mb-6 line-clamp-2">
+                            Fresh paneer cubes with Mediterranean greens and lime dressing.
+                        </p>
+                        <div class="mt-auto w-full flex items-center justify-between">
+                            <span class="text-2xl font-extrabold">$15</span>
+                            <button
+                                class="bg-primary hover:bg-primary-dark text-slate-900 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 transition-colors">
+                                <span class="material-icons text-sm">shopping_cart</span>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cabbage Salad -->
+                    <div
+                        class="menu-card bg-card-light dark:bg-card-dark p-6 rounded-large salad-shadow hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center">
+                        <div class="relative mb-6">
+                            <img alt="Cabbage Salad"
+                                class="w-40 h-40 object-cover rounded-full border-4 border-primary/20"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxKG1d32-Lr_UKbqBiZ8CTA8ym9nBPK11vj6CzuSK7TQhPXqyRF_niwyL1THDxMUxRWUzt69mmGs5Hz-1K48-xjtEn3mdibvMwyOnIWe0tabg3Hfl8V6nk11_hE7jJAw41EiWzxkOVp2BaFU0VtK5EO-BTSWaqTs4p4Pf5mUSrQKOCT6XY1b7Y8jfyBWoVqxpsYv48RR11xY9L6N49XclL05BgFKMelAzs_CRfs9HlrrDDKx_Ng2TsYALWefyUpachiTLx3tdjvRs" />
+                            <div
+                                class="absolute -right-2 top-0 bg-white dark:bg-slate-700 px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+                                <span class="material-icons text-yellow-400 text-sm">star</span> 4.2
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Cabbage Salad</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center mb-6 line-clamp-2">
+                            Crispy red cabbage slaw with ginger sesame vinaigrette.
+                        </p>
+                        <div class="mt-auto w-full flex items-center justify-between">
+                            <span class="text-2xl font-extrabold">$5</span>
+                            <button
+                                class="bg-primary hover:bg-primary-dark text-slate-900 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 transition-colors">
+                                <span class="material-icons text-sm">shopping_cart</span>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Crunchy Salad -->
+                    <div
+                        class="menu-card bg-card-light dark:bg-card-dark p-6 rounded-large salad-shadow hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center">
+                        <div class="relative mb-6">
+                            <img alt="Crunchy Salad"
+                                class="w-40 h-40 object-cover rounded-full border-4 border-primary/20"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOQSgya_txKZWy4faQq56qkf31eRm-DnvYccjkaJbzIuxmn4p99vP9hAIHw9kn62A1TxVDQvJSHVBkhhF1eRerq6tCMBt-FHU3LRgzG164V4tt4BKEWY8GEV1g0hmOpgr-YNnACWfaXp5h5lg426m3BnYAJsBVa4sjVlQgwso9H3_Dk9-SglXYZSmns5kso8j64ySf4rzomshIGkV4186EFk9nMncH-VRO96xOUIi1e24JUDaiSI-GHUlSLzSzgjuw9wHM2n8yhT8" />
+                            <div
+                                class="absolute -right-2 top-0 bg-white dark:bg-slate-700 px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+                                <span class="material-icons text-yellow-400 text-sm">star</span> 4.5
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Crunchy Salad</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center mb-6 line-clamp-2">
+                            Nutrient-dense mixed nuts, seeds, and seasonal crunchy veggies.
+                        </p>
+                        <div class="mt-auto w-full flex items-center justify-between">
+                            <span class="text-2xl font-extrabold">$10</span>
+                            <button
+                                class="bg-primary hover:bg-primary-dark text-slate-900 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 transition-colors">
+                                <span class="material-icons text-sm">shopping_cart</span>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Non Veg Salad -->
+                    <div
+                        class="menu-card bg-card-light dark:bg-card-dark p-6 rounded-large salad-shadow hover:-translate-y-2 transition-transform duration-300 flex flex-col items-center">
+                        <div class="relative mb-6">
+                            <img alt="Non Veg Salad"
+                                class="w-40 h-40 object-cover rounded-full border-4 border-primary/20"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxmPUArtKXkiBh-UZZG72Ts0AMKq5gwVkdrTU138IVx_1eveGUs2md_m1ShbnAQVK1bIXwbxEyTje3eOdcfZ1py1uem_U_ftcWhMNUcc9hY0P6Eavdp-AmGNrnHlwTEsYdVE0ofppGgzLhkNgP8TWHQ3HHggnYZzTBEOvdAOzEj_ia6EmpCNsQwRqSML4aW0fGpaLl8yjemJwdCC4GZlf_aj-dsGi1e-3wxp7U9e1zCGWl0WloGJWOXDl1Gq70iIhurkhMjMmnijI" />
+                            <div
+                                class="absolute -right-2 top-0 bg-white dark:bg-slate-700 px-2 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+                                <span class="material-icons text-yellow-400 text-sm">star</span> 4.6
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Non Veg Salad</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center mb-6 line-clamp-2">
+                            Grilled salmon or chicken breast with fresh greens and berries.
+                        </p>
+                        <div class="mt-auto w-full flex items-center justify-between">
+                            <span class="text-2xl font-extrabold">$15</span>
+                            <button
+                                class="bg-primary hover:bg-primary-dark text-slate-900 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 transition-colors">
+                                <span class="material-icons text-sm">shopping_cart</span>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center" id="explore-more-section">
+                    <button
+                        class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-10 py-4 rounded-full font-bold text-lg hover:opacity-90 transition-all hover:scale-105">
+                        Explore Full Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section (Premium touch) -->
+        <section class="py-24 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto px-6">
+                <div
+                    class="bg-primary-dark dark:bg-primary-dark p-12 md:p-20 rounded-[3rem] relative z-10 text-slate-900 text-center space-y-8 overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/leaf.png')] opacity-10 pointer-events-none">
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-extrabold leading-tight">Join the Salad Revolution</h2>
+                    <p class="text-xl font-medium opacity-80 max-w-2xl mx-auto">Subscribe to our newsletter and get 20%
+                        off your first order plus daily healthy tips.</p>
+                    <div class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                        <input type="email" placeholder="Your email address"
+                            class="flex-1 px-8 py-4 rounded-full border-none focus:ring-2 focus:ring-slate-900/20 text-slate-900 font-medium">
+                        <button
+                            class="bg-slate-900 text-white px-8 py-4 rounded-full font-bold hover:bg-slate-800 transition-colors shadow-xl">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Modal -->
+        <div id="video-modal"
+            class="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+            <button id="close-video" class="absolute top-8 right-8 text-white hover:text-primary transition-colors p-4">
+                <span class="material-icons-outlined text-4xl">close</span>
+            </button>
+            <div class="w-full max-w-4xl aspect-video px-6">
+                <div
+                    class="w-full h-full bg-slate-800 rounded-3xl flex items-center justify-center relative overflow-hidden group">
+                    <span
+                        class="material-icons text-white text-9xl transition-transform group-hover:scale-110">play_circle</span>
+                    <p class="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-400 font-bold">SaladFit: The Story
+                        of Freshness</p>
+                    <!-- Placeholder for actual video element -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer id="contact" class="bg-primary footer-curve pt-24 pb-12 dark:bg-primary-dark/90 relative mt-20">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 text-slate-900 mb-20">
+                    <div class="space-y-6">
+                        <span class="font-logo text-4xl text-accent-red">Salad.</span>
+                        <p class="text-slate-800/80 leading-relaxed font-medium">
+                            Crafting the perfect balance of taste and nutrition since 2020.
+                        </p>
+                        <div class="flex gap-4">
+                            <a href="#"
+                                class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z">
+                                    </path>
+                                </svg>
+                            </a>
+                            <a href="#"
+                                class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z">
+                                    </path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-extrabold mb-6">Opening hours</h4>
+                        <div class="space-y-2 font-medium">
+                            <p class="text-slate-800/80">Mon - Fri: 11:00 AM - 11:00 PM</p>
+                            <p class="text-slate-800/80">Sat - Sun: 12:00 PM - 12:00 AM</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-extrabold mb-6">Address</h4>
+                        <p class="mb-4 text-slate-800/80 leading-relaxed font-medium">
+                            123 Salad Street, Foodie Town,<br />NY 56789.
+                        </p>
+                        <p class="mb-2 text-slate-800/80 font-medium">+1 (555) 123-4567</p>
+                        <p class="text-slate-800/80 font-medium underline">info@saladfit.com</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-extrabold mb-6">Quick links</h4>
+                        <ul class="space-y-3 font-medium">
+                            <li><a class="text-slate-800/80 hover:text-slate-900 transition-colors" href="#">Home</a>
+                            </li>
+                            <li><a class="text-slate-800/80 hover:text-slate-900 transition-colors" href="#">About</a>
+                            </li>
+                            <li><a class="text-slate-800/80 hover:text-slate-900 transition-colors" href="#">Shop</a>
+                            </li>
+                            <li><a class="text-slate-800/80 hover:text-slate-900 transition-colors" href="#">Contact</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div
+                    class="border-t border-slate-900/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm font-semibold text-slate-800">
+                    <p>@ 2025 Designed by SaladFit Team</p>
+                    <div class="flex flex-wrap justify-center gap-6 underline decoration-2 underline-offset-4">
+                        <a class="hover:text-slate-900" href="#">Terms of Use</a>
+                        <a class="hover:text-slate-900" href="#">Privacy Policy</a>
+                        <a class="hover:text-slate-900" href="#">Cookie Settings</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scripts -->
+        <script src="main.js"></script>
+</body>
+
+</html>
